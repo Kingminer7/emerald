@@ -4,6 +4,8 @@
 #include <string_view>
 #include <type_traits>
 
+#include "../make/Make.hpp"
+
 namespace emerald::utils {
     /// A more convenient way to chain calls for the like 200 kinds of getChild functions.
     /// Kind of a more useful querySelector.
@@ -133,6 +135,11 @@ namespace emerald::utils {
         /// Gets the node this contains, can be nullptr.
         T* get() {
             return node;
+        }
+
+        /// Gets the node this contains wrapped in a make, can contain nullptr.
+        Make<T> getMake() {
+            return Make(node);
         }
 
         /// Gets a ref of the node this contains, can be nullptr.

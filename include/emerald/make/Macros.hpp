@@ -1,10 +1,8 @@
-#pragma once
-
 #define callBase(base, name, inP) \
     Derived name inP requires std::derived_from<T, base>
 
 #define callBaseTo(base, name, inP, retT) \
-    Make<retT> name inP requires std::derived_from<T, base>
+    emerald::Make<retT> name inP requires std::derived_from<T, base>
 
 #define callBaseWithReqs(base, name, inP, reqs) \
     Derived name inP requires (std::derived_from<T, base> && reqs)
@@ -35,25 +33,25 @@
     }
 
 #define withOther(base, name, type, paramName, member) \
-    callBase(base, name, (geode::Function<void(Make<type> paramName)> callback)) { \
+    callBase(base, name, (geode::Function<void(emerald::Make<type> paramName)> callback)) { \
         /* ReSharper disable once CppTemplateArgumentsCanBeDeduced */ \
         /* No, they in fact cannot be deduced. Thanks. */ \
-        if (m_obj) callback(Make<type>(member)); \
+        if (this->m_obj) callback(emerald::Make<type>(member)); \
         return this->self(); \
     }
 
 #define withOtherC(base, name, type, paramName, member) \
-    callBase(base, name, (geode::Function<void(Make<type> paramName)> callback)) { \
+    callBase(base, name, (geode::Function<void(emerald::Make<type> paramName)> callback)) { \
         /* ReSharper disable once CppTemplateArgumentsCanBeDeduced */ \
         /* No, they in fact cannot be deduced. Thanks. */ \
-        if (m_obj) callback(Make<type>(member)); \
+        if (this->m_obj) callback(emerald::Make<type>(member)); \
         return this->self(); \
     } \
     template <typename N = cocos2d::CCNode> \
-    callBase(base, name##Cast, (geode::Function<void(Make<N> paramName)> callback)) { \
+    callBase(base, name##Cast, (geode::Function<void(emerald::Make<N> paramName)> callback)) { \
         /* ReSharper disable once CppTemplateArgumentsCanBeDeduced */ \
         /* No, they in fact cannot be deduced. Thanks. */ \
-        if (m_obj) callback(Make<N>(static_cast<N*>(member))); \
+        if (this->m_obj) callback(emerald::Make<N>(static_cast<N*>(member))); \
         return this->self(); \
     }
 
@@ -61,12 +59,12 @@
 // just for syntax stuff, the static is gonna be done in the class
 #define createP(base, name, method, inP, outP) \
     callBase(base, name, inP) { \
-        return Make(T::method outP); \
+        return Derived(T::method outP); \
     }
 
 #define createPWithReqs(base, name, method, inP, outP, reqs) \
     callBaseWithReqs(base, name, inP, reqs) { \
-        return Make(T::method outP); \
+        return Derived(T::method outP); \
     }
 
 // members! cause robtop doesnt make getters/setters sometimes

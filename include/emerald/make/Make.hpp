@@ -1,12 +1,9 @@
 #pragma once
 
 #include <concepts>
-#include <Geode/ui/Button.hpp>
+#include <Geode/Geode.hpp>
 #include <Geode/ui/Toggler.hpp>
-#include <Geode/ui/Label.hpp>
-#include <Geode/ui/PopupManager.hpp>
-
-#include "internal/Macros.hpp"
+#include "Macros.hpp"
 
 namespace emerald {
     template <
