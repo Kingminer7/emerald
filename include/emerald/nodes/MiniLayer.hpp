@@ -2,6 +2,7 @@
 
 #include "Geode/utils/cocos.hpp"
 #include <Geode/ui/Popup.hpp>
+#include <Geode/loader/Log.hpp>
 
 namespace emerald::nodes {
     /// A popup that contains a layer.
@@ -10,7 +11,7 @@ namespace emerald::nodes {
     template <class T>
     class MiniLayer : public geode::Popup {
     protected:
-        virtual bool init(T* layer, CCMenuItemSpriteExtra* closeBtn) {
+        virtual bool init(T* layer, CCNode* closeBtn) {
             const auto ws = cocos2d::CCDirector::get()->getWinSize();
             if (!Popup::init(ws.width, ws.height)) return false;
             m_layer = layer;
@@ -21,8 +22,16 @@ namespace emerald::nodes {
             setOpacity(0);
 
             if (closeBtn) {
-                closeBtn->m_pfnSelector = menu_selector(MiniLayer::onClose);
-                closeBtn->m_pListener = this;
+                if (auto mi = geode::cast::typeinfo_cast<cocos2d::CCMenuItem*>(closeBtn)) {
+                    mi->m_pfnSelector = menu_selector(MiniLayer::onClose);
+                    mi->m_pListener = this;
+                } else if (auto btn = geode::cast::typeinfo_cast<geode::Button*>(closeBtn)) {
+                    btn->setActivateCallback([this](geode::Button* btn) {
+                        onClose(btn);
+                    });
+                } else {
+                    geode::log::error("(Emerald) Unknown close button type ({}).", geode::cocos::getObjectName(closeBtn));
+                }
             }
 
             return true;
@@ -34,7 +43,7 @@ namespace emerald::nodes {
         /// Creates a MiniLayer from a layer.
         /// @param layer The layer to contain.
         /// @param closeBtn The layer's back button so its callback can be replaced.
-        static MiniLayer* create(T* layer, CCMenuItemSpriteExtra* closeBtn) {
+        static MiniLayer* create(T* layer, CCNode* closeBtn) {
             auto ret = new MiniLayer;
             if (ret->init(layer, closeBtn)) return ret->autorelease(), ret;
             return delete ret, nullptr;

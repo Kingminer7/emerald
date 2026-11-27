@@ -1,6 +1,8 @@
 #pragma once
 
 #include <concepts>
+#include <emerald/nodes/MiniLayer.hpp>
+#include <emerald/nodes/DragButton.hpp>
 #include <Geode/Geode.hpp>
 #include <Geode/ui/Toggler.hpp>
 #include "Macros.hpp"
@@ -55,6 +57,8 @@ namespace emerald {
         #include "internal/TextAreas.inc"
         #include "internal/TextInput.inc"
         #include "internal/Toggler.inc"
+
+        #include "internal/EmeraldNodes.inc"
 
         #include "internal/Misc.inc"
 

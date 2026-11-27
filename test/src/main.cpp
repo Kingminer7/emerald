@@ -6,6 +6,8 @@
 #include <emerald/make/Make.hpp>
 #include <emerald/nodes/DragButton.hpp>
 #include <emerald/nodes/MiniLayer.hpp>
+#include <emerald/nodes/Styling.hpp>
+#include <emerald/nodes/ThanksPopup.hpp>
 #include <emerald/utils/Intercepter.hpp>
 #include <emerald/utils/NodeQuery.hpp>
 #include <emerald/utils/Settings.hpp>
@@ -114,7 +116,8 @@ $on_game(Loaded) {
 class $modify(MenuLayer) {
 	bool init() {
 		if (!MenuLayer::init()) return false;
-		NodeQuery(this).id("bottom-menu").id<CCMenuItemSpriteExtra>("newgrounds-button").ifOk([](auto btn) {
+		auto bm = NodeQuery(this).id("bottom-menu");
+		bm.id<CCMenuItemSpriteExtra>("newgrounds-button").ifOk([](auto btn) {
 			Intercepter::create(btn, [](Intercepter* self, CCObject* sender) {
 				geode::createQuickPopup("Test", "uh do you wanna open newgrounds", "YEs", "No", [self, sender](auto, bool sec) {
 					if (sec) return;
@@ -122,6 +125,20 @@ class $modify(MenuLayer) {
 				});
 			});
 		});
+
+		for (auto& [sprite, style] : std::initializer_list<std::tuple<const char*, Style>>{
+			{"particle_224_001.png", Standard},
+			{"particle_62_001.png", RobVibed2209},
+			{"geode-logo-outline-gold.png"_gode, Geode},
+		}) {
+			Make<geode::Button>::createNode(geode::CircleButtonSprite::createWithSpriteFrameName(sprite, 1, geode::CircleBaseColor::Green, geode::CircleBaseSize::MediumAlt), [style](auto) {
+				ThanksPopup::create(style)->show();
+			})
+				.parent(*bm);
+		}
+
+		bm->updateLayout();
+
 		return true;
 	}
 };
@@ -792,4 +809,13 @@ void tests() {
 		});
 
 	Make<FLAlertLayer>::create("hi", "hi2", "hi3").show();
+
+	Make<cocos2d::CCLayer>::create()
+		.intoMiniLayer(nullptr);
+
+	Make<DragButton>::create()
+		.smooth(true)
+		.smoothRate(3.f)
+		.setOnMove([](DragButton* button, const cocos2d::CCPoint& pos){})
+		.onMove("Hi", [](DragButton* button, const cocos2d::CCPoint& pos){}, 0);
 }
