@@ -25,6 +25,11 @@ callBase(cocos2d::CCSprite, flip, (bool x, bool y)) {
     return this->self();
 }
 
+callBase(cocos2d::CCSprite, frameName, (const char* name)) {
+    if (this->m_obj) this->m_obj->setDisplayFrame(cocos2d::CCSpriteFrameCache::get()->spriteFrameByName(name));
+    return this->self();
+}
+
 // LazySprite
 callP(geode::LazySprite, fromUrl, loadFromUrl, (std::string url, geode::LazySprite::Format format = geode::LazySprite::Format::kFmtUnKnown, bool ignoreCache = false), (std::move(url), format, ignoreCache))
 callP(geode::LazySprite, fromFile, loadFromFile, (asp::fs::Path path, geode::LazySprite::Format format = geode::LazySprite::Format::kFmtUnKnown, bool ignoreCache = false), (std::move(path), format, ignoreCache))

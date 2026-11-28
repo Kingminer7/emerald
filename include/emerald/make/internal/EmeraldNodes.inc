@@ -1,7 +1,7 @@
 #pragma once
 
 callBaseTo(cocos2d::CCLayer, intoMiniLayer, (cocos2d::CCNode* closeBtn), nodes::MiniLayer<T>) {
-    if (m_obj) return Make<nodes::MiniLayer<T>>(nodes::MiniLayer<T>::create(m_obj, closeBtn));
+    if (this->m_obj) return Make<nodes::MiniLayer<T>>(nodes::MiniLayer<T>::create(m_obj, closeBtn));
     return Make<nodes::MiniLayer<T>>(nullptr);
 }
 

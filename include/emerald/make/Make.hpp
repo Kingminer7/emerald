@@ -5,6 +5,7 @@
 #include <emerald/nodes/DragButton.hpp>
 #include <Geode/Geode.hpp>
 #include <Geode/ui/Toggler.hpp>
+
 #include "Macros.hpp"
 
 namespace emerald {

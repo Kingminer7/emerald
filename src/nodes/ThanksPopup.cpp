@@ -1,4 +1,5 @@
 #include <emerald/Prelude.hpp>
+#include <emerald/make/Make.hpp>
 #include <emerald/nodes/ThanksPopup.hpp>
 
 using namespace geode::prelude;
@@ -8,7 +9,9 @@ bool ThanksPopup::init(Style style) {
     if (!PagedPopup::init(1, 320.f, 250.f, getBackgroundSprite(style))) return false;
     addExtraBackground(m_mainLayer, style);
 
-    
+    Make(m_leftBtn).withDisplayNodeCast<CCSprite>([](auto spr) {
+        spr.frameName("hi");
+    });
 
     return true;
 }
