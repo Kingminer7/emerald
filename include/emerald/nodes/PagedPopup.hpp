@@ -26,6 +26,8 @@ namespace emerald::nodes {
         void setLooped(bool loop);
         bool isLooped();
 
+	void setArrowStuff(float scale, const cocos2d::CCPoint& offset);
+
         #ifdef EMERALD_DEVTOOLS
         /// Called automatically if EMERALD_DEVTOOLS is defined.
         /// You don't need to call this.

@@ -25,20 +25,15 @@ bool PagedPopup::init(unsigned int pages, float width, float height, geode::ZStr
     m_mainLayer->updateLayout();
 
     m_leftBtn = Make<Button>::createFrameName("GJ_arrow_01_001.png", [this](auto) {
-        log::info("{}", m_currentIdx);
         if (m_currentIdx == 0) {
-            log::info("Hi");
             if (!m_looped) return;
-            log::info("Hi 2");
             setCurrentPage(m_pages.size() - 1);
         } else {
-            log::info("Hi 3");
             setCurrentPage(m_currentIdx - 1);
         }
     })
-        .scale(.7f)
         .id("left-button")
-        .parentAtPos(m_mainLayer, Anchor::Left, {-15.f, 0.f});
+        .parentAtPos(m_mainLayer, Anchor::Left);
 
     m_rightBtn = Make<Button>::createFrameName("GJ_arrow_01_001.png", [this](auto) {
         if (m_currentIdx == m_pages.size() - 1) {
@@ -48,12 +43,13 @@ bool PagedPopup::init(unsigned int pages, float width, float height, geode::ZStr
             setCurrentPage(m_currentIdx + 1);
         }
     })
-        .scale(.7f)
         .id("right-button")
         .withDisplayNodeCast<CCSprite>([](auto node) {
             node.flipX(true);
         })
-        .parentAtPos(m_mainLayer, Anchor::Right, {15.f, 0.f});
+        .parentAtPos(m_mainLayer, Anchor::Right);
+
+    setArrowStuff(1.f, CCPoint{8.f, 0.f});
 
     setCurrentPage(0);
 
@@ -166,6 +162,16 @@ void PagedPopup::setLooped(bool looped) {
 
 bool PagedPopup::isLooped() {
     return m_looped;
+}
+
+void PagedPopup::setArrowStuff(float scale, const CCPoint& offset) {
+    m_leftBtn->setScale(scale);
+    static_cast<AnchorLayoutOptions*>(m_leftBtn->getLayoutOptions())->setOffset({-m_leftBtn->getScaledContentWidth() / 2 - offset.x, offset.y});
+
+    m_rightBtn->setScale(scale);
+        static_cast<AnchorLayoutOptions*>(m_rightBtn->getLayoutOptions())->setOffset({m_rightBtn->getScaledContentWidth() / 2 + offset.x, offset.y});
+
+    m_mainLayer->updateLayout();
 }
 
 #ifdef EMERALD_DEVTOOLS
