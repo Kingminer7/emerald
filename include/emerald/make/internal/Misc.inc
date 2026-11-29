@@ -43,6 +43,12 @@ Derived onlyIf(bool condition, geode::Function<void(Derived obj)> callback) {
     return this->self();
 }
 
+Derived ifElse(bool condition, geode::Function<void(Derived obj)> ifTrue, geode::Function<void(Derived obj)> ifFalse) {
+    if (condition) ifTrue(this->self());
+    else ifFalse(this->self());
+    return this->self();
+}
+
 template <typename ...Args>
 static Derived create(Args... args) {
     return Derived(T::create(args...));

@@ -4,8 +4,6 @@
 #include <string_view>
 #include <type_traits>
 
-#include "../make/Make.hpp"
-
 namespace emerald::utils {
     /// A more convenient way to chain calls for the like 200 kinds of getChild functions.
     /// Kind of a more useful querySelector.
@@ -137,10 +135,12 @@ namespace emerald::utils {
             return node;
         }
 
+        #if __has_include(<emerald/make/Make.hpp>)
         /// Gets the node this contains wrapped in a make, can contain nullptr.
         Make<T> getMake() {
             return Make(node);
         }
+        #endif
 
         /// Gets a ref of the node this contains, can be nullptr.
         geode::Ref<T> ref() {

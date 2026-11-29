@@ -48,6 +48,7 @@ namespace emerald {
 
         #include "internal/Border.inc"
         #include "internal/Button.inc"
+        #include "internal/ButtonBackgroundSprite.inc"
         #include "internal/BoxedLabel.inc"
         #include "internal/Label.inc"
         #include "internal/Layout.inc"

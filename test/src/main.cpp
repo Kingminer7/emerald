@@ -132,7 +132,60 @@ class $modify(MenuLayer) {
 			{"geode-logo-outline-gold.png"_gode, Geode},
 		}) {
 			Make<geode::Button>::createNode(geode::CircleButtonSprite::createWithSpriteFrameName(sprite, 1, geode::CircleBaseColor::Green, geode::CircleBaseSize::MediumAlt), [style](auto) {
-				ThanksPopup::create(style)->show();
+				static std::vector<PlayerCredit> credits{
+					{
+						.username = "Eugene",
+						.accountId = 1941705,
+						.userId = 10709102,
+						.whatFor = "Eugene.",
+						.icon = PlayerIconInfo{
+							.iconId = 370,
+							.color1 = 21,
+							.color2 = 3,
+							.hasGlow = true,
+							.glow = 3,
+						},
+					},
+					{
+						.username = "Front Facing Eri",
+						.accountId = 1941705,
+						.userId = 10709102,
+						.whatFor = "Why bro staring like that.",
+						.icon = PlayerIconInfo{
+							.iconId = 294,
+							.color1 = 21,
+							.color2 = 3,
+							.hasGlow = true,
+							.glow = 3,
+						},
+					},
+					{
+						.username = "Actually Eri",
+						.accountId = 1941705,
+						.userId = 10709102,
+						.whatFor = "eri heart locket gif",
+						.btns = {
+							{"source_generic.png"_gode, "https://codeberg.org/raydeeux"},
+						}
+					},
+					{
+						.username = "Robert.",
+						.accountId = 71,
+						.userId = 16,
+						.whatFor = "Hi",
+					},
+					{
+						.username = "dankmeme01",
+						.accountId = 9735891,
+						.userId = 88588343,
+						.whatFor = "is that niko one shot",
+						.btns = {
+							{"geode.loader/github.png", "https://github.com/dankmeme01"},
+							{"geode.loader/homepage.png", "https://globed.dev"}, // https://dankmeme.dev/ is broken lol
+						}
+					},
+				};
+				ThanksPopup::create(style, credits)->show();
 			})
 				.parent(*bm);
 		}
@@ -818,4 +871,36 @@ void tests() {
 		.smoothRate(3.f)
 		.setOnMove([](DragButton* button, const cocos2d::CCPoint& pos){})
 		.onMove("Hi", [](DragButton* button, const cocos2d::CCPoint& pos){}, 0);
+
+	Make<geode::ButtonBackgroundSprite>::createNode(cocos2d::CCNode::create());
+	Make<geode::ButtonBackgroundSprite>::createNodeLabel(cocos2d::CCNode::create(), "Test", "Test")
+		.bg("test", true)
+		.node(cocos2d::CCNode::create())
+		.removeNode()
+		.withNode([](auto node) {
+			node.scale(5);
+		})
+		.withNodeCast<cocos2d::CCSprite>([](auto node) {
+			node.frameName("");
+		})
+		.text("hi")
+		.font("hi")
+		.removeLabel()
+		.withLabel([](auto node) {
+			node.text("h");
+		})
+		.labelScale(.5f)
+		.nodeScale(.5f)
+		.labelOffset(.5f)
+		.btnWidth(5.f)
+		.minWidth(5.f)
+		.maxWidth(5.f)
+		.btnHeight(5.f)
+		.minHeight(5.f)
+		.maxHeight(5.f)
+		.padding(geode::Padding{3.f, 4.f, 5.f, 6.f})
+		.padding(3.f, 4.f, 5.f, 6.f)
+		.gap(5.f)
+		.lineAlign(geode::AxisAlignment::Between)
+		.updateElements();
 }

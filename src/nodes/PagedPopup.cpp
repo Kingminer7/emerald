@@ -5,12 +5,24 @@
 using namespace geode::prelude;
 using namespace emerald::nodes;
 
-bool PagedPopup::init(unsigned int pages, float width, float height, geode::ZStringView bg, cocos2d::CCRect bgRect) {
+bool PagedPopup::init(unsigned int pages, float width, float height, geode::ZStringView bg, const cocos2d::CCRect& bgRect) {
     if (!Popup::init(width, height, bg, bgRect)) return false;
     if (pages == 0) {
         log::error("Cannot create a PagedPopup with 0 pages.");
         return false;
     }
+
+    Make<CCLayer>::create()
+        .store(m_pageContainer)
+        .id("page-container")
+        .size(width, height)
+        .anchor(.5f, .5f)
+        .parentAtPos(m_mainLayer, Anchor::Center);
+
+    m_mainLayer->getLayout<CopySizeLayout>()->add(m_pageContainer);
+    m_mainLayer->updateLayout();
+
+    auto csl = CopySizeLayout::create();
 
     for (int i = 0; i < pages; i++) {
         auto page = Make<CCLayer>::create()
@@ -18,11 +30,11 @@ bool PagedPopup::init(unsigned int pages, float width, float height, geode::ZStr
             .size(width, height)
             .anchor(.5f, .5f)
             .visible(false)
-            .parentAtPos(m_mainLayer, Anchor::Center);
+            .parentAtPos(m_pageContainer, Anchor::Center);
         m_pages.push_back(page);
-        m_mainLayer->getLayout<CopySizeLayout>()->add(page);
+        csl->add(page);
     }
-    m_mainLayer->updateLayout();
+    m_pageContainer->setLayout(csl);
 
     m_leftBtn = Make<Button>::createFrameName("GJ_arrow_01_001.png", [this](auto) {
         if (m_currentIdx == 0) {
@@ -55,13 +67,13 @@ bool PagedPopup::init(unsigned int pages, float width, float height, geode::ZStr
 
     return true;
 }
-bool PagedPopup::init(unsigned int pages, cocos2d::CCSize size, geode::ZStringView bg, cocos2d::CCRect bgRect) {
+bool PagedPopup::init(unsigned int pages, const cocos2d::CCSize& size, geode::ZStringView bg, const cocos2d::CCRect& bgRect) {
     return init(pages, size.width, size.height, bg, bgRect);
 }
 
 void PagedPopup::updateButtons() {
-    m_leftBtn->setVisible(m_looped || m_currentIdx > 0);
-    m_rightBtn->setVisible(m_looped || m_currentIdx < m_pages.size() - 1);
+    m_leftBtn->setVisible(m_pages.size() > 1 && (m_looped || m_currentIdx > 0));
+    m_rightBtn->setVisible(m_pages.size() > 1 && (m_looped || m_currentIdx < m_pages.size() - 1));
 }
 
 const std::vector<CCLayer*>& PagedPopup::getPages() {

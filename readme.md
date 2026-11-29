@@ -37,6 +37,12 @@ Supports most geode nodes, many important cocos nodes, and some gd nodes.
 `MiniLayer`: A popup that wraps another class and drops down over the screen. Pass in the layer and its back button. \
 Designed to look similar to how opening the shop looks.
 
+`PagedPopup`: A popup that has pages. Who would have thought?
+
+`ThanksPopup`: A popup designed for showing special thanks for a mod or similar. More for personal use than anything.
+- With this, there's also an icon cache class. Keep in mind I might move this to its own header later.
+- There's also an async rate limiter which could also be moved.
+
 ### Utilities
 
 `Intercepter`: A CCMenuItem callback replacer designed to act kind of like a hook for CCMenuItems, in a way. \
@@ -50,3 +56,9 @@ Includes id, id recursive, index, tag, type, sprite, and sprite frame.
 Not entirely sure who originally made it, it's been floating around geode for a while.
 
 `_gode`: Like _spr but always geode.loader
+
+
+## Special Thanks
+
+- [camila](https://github.com/camila314) - Created UIBuilder, which this library's Make is heavily based on.
+- [dankmeme01](https://github.com/dankmeme01) - Showing how to make a rate limiter for requests
