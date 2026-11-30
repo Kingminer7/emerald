@@ -180,8 +180,8 @@ class $modify(MenuLayer) {
 						.userId = 88588343,
 						.whatFor = "is that niko one shot",
 						.btns = {
-							{"geode.loader/github.png", "https://github.com/dankmeme01"},
-							{"geode.loader/homepage.png", "https://globed.dev"}, // https://dankmeme.dev/ is broken lol
+							{"github.png"_gode, "https://github.com/dankmeme01"},
+							{"homepage.png"_gode, "https://globed.dev"}, // https://dankmeme.dev/ is broken lol
 						}
 					},
 				};

@@ -250,10 +250,20 @@ bool ThanksNode::init(Style style, const PlayerCredit& credit) {
         .scale(.75f)
         .parentAtPos(this, Anchor::Right, {-5.f, 0.f});
 
-    for (auto& [sprite, link] : credit.btns) {
-        Make<Button>::createFrameName(sprite, [link](auto) {
-            web::openLinkInBrowser(link);
-        }).parent(btnCont);
+    for (auto& [sprite, link, scale, frame] : credit.btns) {
+        if (frame) {
+            Make<Button>::createFrameName(sprite, [link](auto) {
+                web::openLinkInBrowser(link);
+            }).parent(btnCont)
+                .scale(scale)
+                .layoutOpts(AxisLayoutOptions::create()->setRelativeScale(scale));
+        } else {
+            Make<Button>::createFileName(sprite, [link](auto) {
+                web::openLinkInBrowser(link);
+            }).parent(btnCont)
+                .scale(scale)
+                .layoutOpts(AxisLayoutOptions::create()->setRelativeScale(scale));
+        }
     }
 
     btnCont.layout(Make<RowLayout>::create()

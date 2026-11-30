@@ -54,11 +54,18 @@ namespace emerald::nodes {
     };
 
     struct PlayerCredit {
+        struct Button {
+            geode::ZStringView spriteName;
+            std::string link;
+            float relScale = 1.f;
+            bool spriteIsFrame = true;
+        };
+
         std::string username;
         int accountId;
         int userId;
         std::string whatFor;
-        std::vector<std::pair<geode::ZStringView, std::string>> btns;
+        std::vector<Button> btns;
         std::optional<PlayerIconInfo> icon;
     };
 

@@ -11,6 +11,9 @@
 #include "nodes/DragButton.hpp"
 #endif
 #include "nodes/MiniLayer.hpp"
+#include "nodes/PagedPopup.hpp"
+#include "nodes/ThanksPopup.hpp"
+#include "nodes/Styling.hpp"
 
 #ifdef EMERALD_INCLUDE_UTILS
 #include "utils/Intercepter.hpp"
