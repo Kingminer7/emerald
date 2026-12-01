@@ -61,7 +61,7 @@ callP(cocos2d::CCNode, children, addChildren, (std::span<cocos2d::CCNode* const>
 callPT(cocos2d::CCNode, children, addChildren, ...Args, (Args... children), (children...))
 callP(cocos2d::CCNode, userObj, setUserObject, (cocos2d::CCObject* obj), (obj))
 callP(cocos2d::CCNode, userObj, setUserObject, (std::string id, cocos2d::CCObject* obj), (std::move(id), obj))
-callP(cocos2d::CCNode, flag, setUserFlag, (std::string id, bool state = false), (id, state))
+callP(cocos2d::CCNode, flag, setUserFlag, (std::string id, bool state = true), (id, state))
 callP(cocos2d::CCNode, id, setID, (std::string id), (std::move(id)))
 callP(cocos2d::CCNode, layout, setLayout, (geode::Layout* layout), (layout))
 callP(cocos2d::CCNode, layoutOpts, setLayoutOptions, (geode::LayoutOptions* opts, bool update = true), (opts, update))
