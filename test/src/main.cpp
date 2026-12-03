@@ -132,8 +132,8 @@ class $modify(MenuLayer) {
 			{"geode-logo-outline-gold.png"_gode, Geode},
 		}) {
 			Make<geode::Button>::createNode(geode::CircleButtonSprite::createWithSpriteFrameName(sprite, 1, geode::CircleBaseColor::Green, geode::CircleBaseSize::MediumAlt), [style](auto) {
-				static std::vector<PlayerCredit> credits{
-					{
+				static std::vector<ThanksPopup::Credit> credits{
+					PlayerCredit{
 						.username = "Eugene",
 						.accountId = 1941705,
 						.userId = 10709102,
@@ -146,7 +146,7 @@ class $modify(MenuLayer) {
 							.glow = 3,
 						},
 					},
-					{
+					PlayerCredit{
 						.username = "Front Facing Eri",
 						.accountId = 1941705,
 						.userId = 10709102,
@@ -159,7 +159,7 @@ class $modify(MenuLayer) {
 							.glow = 3,
 						},
 					},
-					{
+					PlayerCredit{
 						.username = "Actually Eri",
 						.accountId = 1941705,
 						.userId = 10709102,
@@ -168,13 +168,13 @@ class $modify(MenuLayer) {
 							{"source_generic.png"_gode, "https://codeberg.org/raydeeux"},
 						}
 					},
-					{
+					PlayerCredit{
 						.username = "Robert.",
 						.accountId = 71,
 						.userId = 16,
 						.whatFor = "Hi",
 					},
-					{
+					PlayerCredit{
 						.username = "dankmeme01",
 						.accountId = 9735891,
 						.userId = 88588343,

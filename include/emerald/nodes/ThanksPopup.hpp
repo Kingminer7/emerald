@@ -53,32 +53,41 @@ namespace emerald::nodes {
         static IconCache* get();
     };
 
-    struct PlayerCredit {
-        struct Button {
-            geode::ZStringView spriteName;
-            std::string link;
-            float relScale = 1.f;
-            bool spriteIsFrame = true;
-        };
+    struct CreditButton {
+        geode::ZStringView spriteName;
+        std::string link;
+        float relScale = 1.f;
+        bool spriteIsFrame = true;
+    };
 
+    struct PlayerCredit {
         std::string username;
         int accountId;
         int userId;
         std::string whatFor;
-        std::vector<Button> btns;
+        std::vector<CreditButton> btns;
         std::optional<PlayerIconInfo> icon;
+    };
+
+    struct ModCredit {
+        std::string name;
+        std::string modId;
+        std::string whatFor;
+        std::vector<CreditButton> btns;
     };
 
     /// Standard special thanks popup to use in my mods.
     class ThanksPopup : public PagedPopup {
-    protected:
-        bool init(style::Style style, const std::vector<PlayerCredit>& credits);
     public:
-        static ThanksPopup* create(style::Style style, const std::vector<PlayerCredit>& credits);
+        using Credit = std::variant<PlayerCredit, ModCredit>;
+    protected:
+        bool init(style::Style style, const std::vector<Credit>& credits);
+    public:
+        static ThanksPopup* create(style::Style style, const std::vector<Credit>& credits);
     };
 
     /// Node used for the special thanks popup.
-    class ThanksNode : public cocos2d::CCNode {
+    class PlayerThanksNode : public cocos2d::CCNode {
     protected:
         bool init(style::Style style, const PlayerCredit& credit);
 
@@ -87,7 +96,17 @@ namespace emerald::nodes {
         SimplePlayer* m_icon = nullptr;
         geode::LoadingSpinner* m_loading = nullptr;
     public:
-        static ThanksNode* create(style::Style style, const PlayerCredit& credit);
+        static PlayerThanksNode* create(style::Style style, const PlayerCredit& credit);
+    };
+
+    /// Node used for the special thanks popup.
+    class ModThanksNode : public cocos2d::CCNode {
+    protected:
+        bool init(style::Style style, const ModCredit& credit);
+
+        CCNode* m_icon = nullptr;
+    public:
+        static ModThanksNode* create(style::Style style, const ModCredit& credit);
     };
 }
 

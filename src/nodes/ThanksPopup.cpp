@@ -161,7 +161,7 @@ void IconCache::load() {
     }
 }
 
-bool ThanksPopup::init(Style style, const std::vector<PlayerCredit>& credits) {
+bool ThanksPopup::init(Style style, const std::vector<Credit>& credits) {
     if (!PagedPopup::init(ceil(credits.size() / 5.f), 380.f, 260.f, getBackgroundSprite(style))) return false;
     m_noElasticity = true;
     addExtraBackground(m_mainLayer, style);
@@ -196,8 +196,14 @@ bool ThanksPopup::init(Style style, const std::vector<PlayerCredit>& credits) {
         auto page = getPage(p);
         for (int i = 0; i < 5; i++) {
             if (credits.size() <= p * 5 + i) break;
-            Make<ThanksNode>::create(style, credits[p * 5 + i])
-                .parent(page);
+            auto credit = credits[p * 5 + i];
+            if (std::holds_alternative<PlayerCredit>(credit)) {
+                Make<PlayerThanksNode>::create(style, std::get<PlayerCredit>(credit))
+                    .parent(page);
+            } else {
+                Make<ModThanksNode>::create(style, std::get<ModCredit>(credit))
+                    .parent(page);
+            }
         }
         page->setLayout(Make<SimpleAxisLayout>::create(Axis::Column)
             .scaling(AxisScaling::None)
@@ -208,7 +214,7 @@ bool ThanksPopup::init(Style style, const std::vector<PlayerCredit>& credits) {
     return true;
 }
 
-ThanksPopup* ThanksPopup::create(Style style, const std::vector<PlayerCredit>& credits) {
+ThanksPopup* ThanksPopup::create(Style style, const std::vector<Credit>& credits) {
     auto ret = new ThanksPopup();
     if (!ret->init(style, credits)) {
         delete ret;
@@ -218,7 +224,7 @@ ThanksPopup* ThanksPopup::create(Style style, const std::vector<PlayerCredit>& c
     return ret;
 }
 
-bool ThanksNode::init(Style style, const PlayerCredit& credit) {
+bool PlayerThanksNode::init(Style style, const PlayerCredit& credit) {
     if (!CCNode::init()) return false;
 
     setAnchorPoint({.5f, .5f});
@@ -234,17 +240,20 @@ bool ThanksNode::init(Style style, const PlayerCredit& credit) {
     Make<Button>::createLabel(credit.username, "goldFont.fnt", [credit](auto) {
         ProfilePage::create(credit.accountId, false)->show();
     })
+        .id("name-label")
         .scale(.75f)
         .scaleMult(1.1f)
         .store(btn)
         .parentAtPos(this, Anchor::Left, {45.f + btn->getScaledContentWidth() / 2, 10.f});
 
     Make<Label>::create(credit.whatFor, "chatFont.fnt")
+        .id("what-label")
         .anchor(0.f, .5f)
         .scale(.7f)
         .parentAtPos(this, Anchor::Left, {45.f, -7.f});
 
     auto btnCont = Make<CCNode>::create()
+        .id("button-row")
         .anchor(1.f, .5f)
         .width(120.f)
         .scale(.75f)
@@ -282,14 +291,16 @@ bool ThanksNode::init(Style style, const PlayerCredit& credit) {
         })) {
             loadIcon(res.value());
         } else {
-            m_loading = Make<LoadingSpinner>::create(32.f).parentAtPos(this, Anchor::Left, {20.f, 0.f});;
+            m_loading = Make<LoadingSpinner>::create(32.f)
+                .id("loading-circle")
+                .parentAtPos(this, Anchor::Left, {20.f, 0.f});;
         }
     }
 
     return true;
 }
 
-void ThanksNode::loadIcon(const PlayerIconInfo& info) {
+void PlayerThanksNode::loadIcon(const PlayerIconInfo& info) {
     if (m_loading) m_loading->removeFromParent();
     Make<SimplePlayer>::create(0)
         .updateFrame(info.iconId, info.iconType)
@@ -307,13 +318,93 @@ void ThanksNode::loadIcon(const PlayerIconInfo& info) {
     Make<Button>::createNode(m_icon, [info](auto) {
         ItemInfoPopup::create(info.iconId, GameManager::get()->iconTypeToUnlockType(info.iconType))->show();
     })
+        .id("player-icon")
         .size(32.f, 32.f)
         .parentAtPos(this, Anchor::Left, {20.f, 0.f});
     m_icon->setPosition(CCPoint{16.f, 16.f});
 }
 
-ThanksNode* ThanksNode::create(Style style, const PlayerCredit& credit) {
-    auto ret = new ThanksNode();
+PlayerThanksNode* PlayerThanksNode::create(Style style, const PlayerCredit& credit) {
+    auto ret = new PlayerThanksNode();
+    if (!ret->init(style, credit)) {
+        delete ret;
+        return nullptr;
+    }
+    ret->autorelease();
+    return ret;
+}
+
+bool ModThanksNode::init(Style style, const ModCredit& credit) {
+    if (!CCNode::init()) return false;
+
+    setAnchorPoint({.5f, .5f});
+    setContentSize({360.f, 40.f});
+
+    Make<NineSlice>::create("square02_small.png")
+        .size(getContentSize())
+        .id("background")
+        .opacity(75)
+        .parentAtPos(this, Anchor::Center);
+
+    Button* btn;
+    Make<Button>::createLabel(credit.name, "goldFont.fnt", [credit](auto) {
+        openInfoPopup(credit.modId);
+    })
+        .id("mod-name")
+        .scale(.75f)
+        .scaleMult(1.1f)
+        .store(btn)
+        .parentAtPos(this, Anchor::Left, {45.f + btn->getScaledContentWidth() / 2, 10.f});
+
+    Make<Label>::create(credit.whatFor, "chatFont.fnt")
+        .id("what-label")
+        .anchor(0.f, .5f)
+        .scale(.7f)
+        .parentAtPos(this, Anchor::Left, {45.f, -7.f});
+
+    auto btnCont = Make<CCNode>::create()
+        .id("button-row")
+        .anchor(1.f, .5f)
+        .width(120.f)
+        .scale(.75f)
+        .parentAtPos(this, Anchor::Right, {-5.f, 0.f});
+
+    for (auto& [sprite, link, scale, frame] : credit.btns) {
+        if (frame) {
+            Make<Button>::createFrameName(sprite, [link](auto) {
+                web::openLinkInBrowser(link);
+            }).parent(btnCont)
+                .scale(scale)
+                .layoutOpts(AxisLayoutOptions::create()->setRelativeScale(scale));
+        } else {
+            Make<Button>::createFileName(sprite, [link](auto) {
+                web::openLinkInBrowser(link);
+            }).parent(btnCont)
+                .scale(scale)
+                .layoutOpts(AxisLayoutOptions::create()->setRelativeScale(scale));
+        }
+    }
+
+    btnCont.layout(Make<RowLayout>::create()
+        .align(AxisAlignment::End)
+        .gap(3.f));
+
+    if (Loader::get()->getInstalledMod(credit.modId)) {
+        m_icon = createModLogo(credit.modId);
+    } else {
+        m_icon = createServerModLogo(credit.modId);
+    }
+
+    Make(m_icon)
+        .id("mod-logo")
+        .scale(.68f)
+        .parentAtPos(this, Anchor::Left, {20.f, 0.f});
+
+    return true;
+}
+
+ModThanksNode* ModThanksNode::create(Style style, const ModCredit& credit) {
+    auto ret = new ModThanksNode();
     if (!ret->init(style, credit)) {
         delete ret;
         return nullptr;
