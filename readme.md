@@ -64,8 +64,6 @@ Not entirely sure who originally made it, it's been floating around geode for a 
 
 `_emrld`: Like _spr but always km7dev.emerald, More for internal use
 
-`addModIdOperator`: Adds an operator like _spr, _gode, and _emrld.
-
 ## Other dependencies
 
 Some stuff is supported via dependencies.

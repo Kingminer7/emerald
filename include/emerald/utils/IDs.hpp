@@ -1,32 +1,27 @@
 #pragma once
 
 #define EMERALD_MOD_ID_THING "km7dev.emerald"
+#include <Geode/utils/string.hpp>
 
-// Borrowed from Geode and altered for my use case
-
-#define addModIdOperator(modid, internalName, op) \
-namespace emerald::internal { \
-    template <size_t N> \
-    struct StringConcat##internalName##Slash { \
-        static constexpr size_t extra = sizeof(modid); \
-        char buffer[extra + N]{}; \
-        constexpr StringConcat##internalName##Slash(const char (&pp)[N]) { \
-            char id[] = modid; \
-            for (int i = 0; i < sizeof(id); ++i) { \
-                buffer[i] = id[i]; \
-            } \
-            buffer[extra - 1] = '/'; \
-            for (int i = 0; i < N; ++i) { \
-                buffer[extra + i] = pp[i]; \
-            } \
-        } \
-    }; \
-} \
- \
-template <emerald::internal::StringConcat##internalName##Slash Str> \
-constexpr auto operator""##op() { \
-    return Str.buffer; \
+namespace emerald::internal {
+    template <geode::utils::string::ConstexprString ModId, geode::utils::string::ConstexprString Str>
+    consteval auto ConcatIdSlash() {
+        return geode::utils::string::ConstexprString<>::toLiteral([] {
+            geode::utils::string::ConstexprString<> str;
+            str.push(std::string_view{ModId.data(), ModId.size()});
+            str.push('/');
+            str.push(std::string_view{Str.data(), Str.size()});
+            return str;
+        });
+    }
 }
 
-addModIdOperator("geode.loader", Geode, _gode)
-addModIdOperator(EMERALD_MOD_ID_THING, Emerald, _emrld)
+template <geode::utils::string::ConstexprString Str>
+constexpr auto operator""_gode() {
+    return emerald::internal::ConcatIdSlash<"geode.loader", Str>();
+}
+
+template <geode::utils::string::ConstexprString Str>
+constexpr auto operator""_emrld() {
+    return emerald::internal::ConcatIdSlash<EMERALD_MOD_ID_THING, Str>();
+}
