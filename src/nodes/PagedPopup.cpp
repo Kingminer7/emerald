@@ -1,14 +1,15 @@
-#include <emerald/nodes/PagedPopup.hpp>
+#include <emerald/ui/PagedPopup.hpp>
+#include <emerald/Prelude.hpp>
 #include <emerald/make/Make.hpp>
 #include <Geode/Geode.hpp>
 
 using namespace geode::prelude;
-using namespace emerald::nodes;
+using namespace emerald::prelude;
 
 bool PagedPopup::init(unsigned int pages, float width, float height, geode::ZStringView bg, const cocos2d::CCRect& bgRect) {
     if (!Popup::init(width, height, bg, bgRect)) return false;
     if (pages == 0) {
-        log::error("Cannot create a PagedPopup with 0 pages.");
+        log::error("(Emerald) Cannot create a PagedPopup with 0 pages.");
         return false;
     }
 
@@ -97,7 +98,7 @@ int PagedPopup::getIndex(CCLayer* page) {
 
 void PagedPopup::addPage(CCLayer* page, int index) {
     if (m_pages.size() < index) {
-        log::error("Cannot add page at index {} from PagedPopup when there's only {} pages.", index, m_pages.size());
+        log::error("(Emerald) Cannot add page at index {} from PagedPopup when there's only {} pages.", index, m_pages.size());
         return;
     }
     if (index <= m_currentIdx) {
@@ -111,7 +112,7 @@ void PagedPopup::addPage(CCLayer* page, int index) {
 void PagedPopup::removePage(CCLayer* page) {
     auto found = std::ranges::find(m_pages, page);
     if (found == m_pages.end()) {
-        log::error("Cannot remove page that isn't part of this PagedPopup.");
+        log::error("(Emerald) Cannot remove page that isn't part of this PagedPopup.");
         return;
     }
     m_pages.erase(found);
@@ -123,7 +124,7 @@ void PagedPopup::removePage(CCLayer* page) {
 
 void PagedPopup::removePage(int page) {
     if (page >= m_pages.size()) {
-        log::error("Cannot remove page at index {} from PagedPopup when there's only {} pages.", page, m_pages.size());
+        log::error("(Emerald) Cannot remove page at index {} from PagedPopup when there's only {} pages.", page, m_pages.size());
         return;
     }
     m_pages[page]->removeFromParent();
@@ -144,7 +145,7 @@ int PagedPopup::getCurrentIndex() {
 void PagedPopup::setCurrentPage(CCLayer* page) {
     auto found = std::ranges::find(m_pages, page);
     if (found == m_pages.end()) {
-        log::error("Cannot change to page that isn't part of this PagedPopup.");
+        log::error("(Emerald) Cannot change to page that isn't part of this PagedPopup.");
         return;
     }
     m_currentPage->setVisible(false);
@@ -156,7 +157,7 @@ void PagedPopup::setCurrentPage(CCLayer* page) {
 
 void PagedPopup::setCurrentPage(int index) {
     if (index >= m_pages.size()) {
-        log::error("Cannot change to page at index {} from PagedPopup when there's only {} pages.", index, m_pages.size());
+        log::error("(Emerald) Cannot change to page at index {} from PagedPopup when there's only {} pages.", index, m_pages.size());
         return;
     }
     if (m_currentPage) m_currentPage->setVisible(false);

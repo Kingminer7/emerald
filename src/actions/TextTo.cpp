@@ -1,6 +1,6 @@
 #include <utility>
 
-#include "emerald/actions/TextTo.hpp"
+#include <emerald/actions/TextTo.hpp>
 #include <Geode/cocos/include/CCProtocols.h>
 
 using namespace geode::prelude;

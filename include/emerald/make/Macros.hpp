@@ -2,7 +2,7 @@
     Derived name inP requires std::derived_from<T, base>
 
 #define callBaseTo(base, name, inP, retT) \
-    emerald::Make<retT> name inP requires std::derived_from<T, base>
+    emerald::make::Make<retT> name inP requires std::derived_from<T, base>
 
 #define callBaseWithReqs(base, name, inP, reqs) \
     Derived name inP requires (std::derived_from<T, base> && reqs)
@@ -33,25 +33,25 @@
     }
 
 #define withOther(base, name, type, paramName, member) \
-    callBase(base, name, (geode::Function<void(emerald::Make<type> paramName)> callback)) { \
+    callBase(base, name, (geode::Function<void(emerald::make::Make<type> paramName)> callback)) { \
         /* ReSharper disable once CppTemplateArgumentsCanBeDeduced */ \
         /* No, they in fact cannot be deduced. Thanks. */ \
-        if (this->m_obj) callback(emerald::Make<type>(member)); \
+        if (this->m_obj) callback(emerald::make::Make<type>(member)); \
         return this->self(); \
     }
 
 #define withOtherC(base, name, type, paramName, member) \
-    callBase(base, name, (geode::Function<void(emerald::Make<type> paramName)> callback)) { \
+    callBase(base, name, (geode::Function<void(emerald::make::Make<type> paramName)> callback)) { \
         /* ReSharper disable once CppTemplateArgumentsCanBeDeduced */ \
         /* No, they in fact cannot be deduced. Thanks. */ \
-        if (this->m_obj) callback(emerald::Make<type>(member)); \
+        if (this->m_obj) callback(emerald::make::Make<type>(member)); \
         return this->self(); \
     } \
     template <typename N = cocos2d::CCNode> \
-    callBase(base, name##Cast, (geode::Function<void(emerald::Make<N> paramName)> callback)) { \
+    callBase(base, name##Cast, (geode::Function<void(emerald::make::Make<N> paramName)> callback)) { \
         /* ReSharper disable once CppTemplateArgumentsCanBeDeduced */ \
         /* No, they in fact cannot be deduced. Thanks. */ \
-        if (this->m_obj) callback(emerald::Make<N>(static_cast<N*>(member))); \
+        if (this->m_obj) callback(emerald::make::Make<N>(static_cast<N*>(member))); \
         return this->self(); \
     }
 
@@ -82,5 +82,19 @@
 #define npCallP(base, name, method, inP, outP) \
     npCallBase(base, name, inP) { \
         this->m_obj.method outP; \
+        return *this; \
+    }
+
+#define npSetMember(base, name, member, inP, outP) \
+    npCallBase(base, name, inP) { \
+        if (this->m_obj) this->m_obj.member = outP; \
+        return *this; \
+    }
+
+#define npWithOther(base, name, type, paramName, member) \
+    npCallBase(base, name, (geode::Function<void(emerald::make::Make<type> paramName)> callback)) { \
+        /* ReSharper disable once CppTemplateArgumentsCanBeDeduced */ \
+        /* No, they in fact cannot be deduced. Thanks. */ \
+        if (this->m_obj) callback(emerald::make::Make<type>(member)); \
         return *this; \
     }

@@ -1,12 +1,10 @@
 #pragma once
 
-#include <asp/sync/Mutex.hpp>
-#include <arc/time/Sleep.hpp>
-
 #include "PagedPopup.hpp"
 #include "Styling.hpp"
+#include <emerald/utils/Async.hpp>
 
-namespace emerald::nodes {
+namespace emerald::ui {
     /// Data stored by icon cache.
     struct PlayerIconInfo {
         IconType iconType;
@@ -18,32 +16,12 @@ namespace emerald::nodes {
         asp::Instant expires;
     };
 
-    // Thank you dank
-    /// Async rate limiter used by icon cache.
-    struct RateLimiter {
-        asp::Duration interval;
-        asp::Mutex<asp::Instant> nextPermit {asp::Instant::now() };
-
-        auto wait() {
-            asp::Instant deadline;
-            auto now = asp::Instant::now();
-
-            {
-                auto guard = nextPermit.lock();
-                deadline = std::max(now, *guard);
-                *guard = deadline + interval;
-            }
-
-            return arc::sleepUntil(deadline);
-        }
-    };
-
     /// Cache used by ThanksNode for icons.
     /// Saves icons to mod's saved value "km7dev.emerald/cached-icons".
     class IconCache {
     protected:
         std::map<int, PlayerIconInfo> m_cachedInfo;
-        RateLimiter m_limiter{asp::Duration::fromSecs(1)};
+        utils::RateLimiter m_limiter{asp::Duration::fromSecs(1)};
     public:
         std::optional<PlayerIconInfo> getIconInfo(int userId, cocos2d::CCNode* fetcher, geode::CopyableFunction<void(geode::Result<PlayerIconInfo>)> ifDelayed);
         void fetchIcon(int userId);
@@ -111,9 +89,9 @@ namespace emerald::nodes {
 }
 
 template<>
-struct matjson::Serialize<emerald::nodes::PlayerIconInfo> {
-    static geode::Result<emerald::nodes::PlayerIconInfo> fromJson(const Value &value) {
-        return geode::Ok(emerald::nodes::PlayerIconInfo{
+struct matjson::Serialize<emerald::ui::PlayerIconInfo> {
+    static geode::Result<emerald::ui::PlayerIconInfo> fromJson(const Value &value) {
+        return geode::Ok(emerald::ui::PlayerIconInfo{
             static_cast<IconType>(GEODE_UNWRAP(value["iconType"].as<int>())),
             GEODE_UNWRAP(value["iconId"].as<int>()),
             GEODE_UNWRAP(value["color1"].as<int>()),
@@ -124,7 +102,7 @@ struct matjson::Serialize<emerald::nodes::PlayerIconInfo> {
         });
     }
 
-    static Value toJson(emerald::nodes::PlayerIconInfo style) {
+    static Value toJson(emerald::ui::PlayerIconInfo style) {
         return makeObject({
             {"iconType", static_cast<int>(style.iconType)},
             {"iconId", style.iconId},

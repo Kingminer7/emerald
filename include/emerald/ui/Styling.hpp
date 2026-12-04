@@ -3,7 +3,8 @@
 #include <Geode/utils/ZStringView.hpp>
 #include <emerald/utils/IDs.hpp>
 
-namespace emerald::nodes::style {
+/// Some basic styling stuff. Probably won't have much but it's nice to have
+namespace emerald::ui::style {
     enum Style {
         Standard = 0,
         RobVibed2209 = 1,

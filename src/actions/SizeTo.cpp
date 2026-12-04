@@ -1,4 +1,4 @@
-#include "emerald/actions/SizeTo.hpp"
+#include <emerald/actions/SizeTo.hpp>
 
 using namespace geode::prelude;
 using namespace emerald::actions;

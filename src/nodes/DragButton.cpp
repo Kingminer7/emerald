@@ -1,22 +1,32 @@
-#include <emerald/nodes/DragButton.hpp>
+#include <emerald/ui/DragButton.hpp>
 
+#include <emerald/utils/IDs.hpp>
 #include <Geode/Geode.hpp>
 #include <utility>
 
 using namespace geode::prelude;
-using namespace emerald::nodes;
+using namespace emerald::ui;
 
 inline float getWorldScale(CCNode* node) {
     if (node->getParent()) return node->getScale() * getWorldScale(node->getParent());
     return node->getScale();
 }
 
+struct DragButton::Impl {
+    bool m_smooth = false;
+    float m_smoothRate = 10.f;
+    ClampMode m_clampMode = ClampMode::Window;
+
+    CCPoint m_targetPos{0, 0};
+    bool m_hasMoved = false;
+
+    ListenerHandle m_moveListener;
+};
+
 bool DragButton::ccTouchBegan(CCTouch* touch, CCEvent* event) {
     if (!nodeIsVisible(this)) return false;
 
     float multiplier = getTouchMultiplier();
-
-    auto local = convertToNodeSpace(touch->getLocation());
 
     float width = getContentWidth();
     float height = getContentHeight();
@@ -29,10 +39,9 @@ bool DragButton::ccTouchBegan(CCTouch* touch, CCEvent* event) {
 
     auto rect = CCRect{-dx, -dy, scaledWidth, scaledHeight};
 
-    if (rect.containsPoint(local)) {
-        // m_diff = this->getParent()->convertToNodeSpace(touch->getLocation()) - this->getPosition();
-        m_hasMoved = false;
-        m_realPos = getPosition();
+    if (rect.containsPoint(convertToNodeSpace(touch->getLocation()))) {
+        m_impl->m_hasMoved = false;
+        m_impl->m_targetPos = getPosition();
         selected();
         return true;
     }
@@ -41,29 +50,32 @@ bool DragButton::ccTouchBegan(CCTouch* touch, CCEvent* event) {
 
 void DragButton::ccTouchMoved(CCTouch* touch, CCEvent* event) {
     auto scale = m_pParent ? getWorldScale(m_pParent) : 1.f;
-    if (!m_hasMoved) {
-        if ((touch->getLocation() - touch->getStartLocation()).getLength() > 3.f * scale) m_hasMoved = true;
-        else return;
+    if (!m_impl->m_hasMoved) {
+        if ((touch->getLocation() - touch->getStartLocation()).getLength() > 3.f * scale) {
+            m_impl->m_hasMoved = true;
+        } else {
+            return;
+        }
     }
-    m_realPos += touch->getDelta() / scale;
-    if (m_clampMode == ClampMode::Window) {
+    m_impl->m_targetPos += touch->getDelta() / scale;
+    if (m_impl->m_clampMode == ClampMode::Window) {
         const auto max = CCDirector::get()->getWinSize();
-        auto inWorld = getParent()->convertToWorldSpace(m_realPos);
+        auto inWorld = getParent()->convertToWorldSpace(m_impl->m_targetPos);
         inWorld.x = std::clamp(inWorld.x, 0.f, max.width);
         inWorld.y = std::clamp(inWorld.y, 0.f, max.height);
-        m_realPos = getParent()->convertToNodeSpace(inWorld);
-    } else if (m_clampMode == ClampMode::Parent && m_pParent) {
+        m_impl->m_targetPos = getParent()->convertToNodeSpace(inWorld);
+    } else if (m_impl->m_clampMode == ClampMode::Parent && m_pParent) {
         const CCPoint max = m_pParent->getContentSize();
-        m_realPos.x = std::clamp(m_realPos.x, 0.f, max.x);
-        m_realPos.y = std::clamp(m_realPos.y, 0.f, max.y);
+        m_impl->m_targetPos.x = std::clamp(m_impl->m_targetPos.x, 0.f, max.x);
+        m_impl->m_targetPos.y = std::clamp(m_impl->m_targetPos.y, 0.f, max.y);
     }
-    DragButton::MovedEvent(this).send(m_realPos);
+    DragButton::MovedEvent(this).send(m_impl->m_targetPos);
 }
 
 void DragButton::ccTouchEnded(CCTouch* touch, CCEvent* event) {
-    const auto& pos = m_realPos;
+    const auto& pos = m_impl->m_targetPos;
     unselected();
-    if (m_hasMoved) return;
+    if (m_impl->m_hasMoved) return;
     activate();
     setPosition(pos);
 }
@@ -75,38 +87,38 @@ void DragButton::ccTouchCancelled(CCTouch* touch, CCEvent* event) {
 }
 
 void DragButton::update(const float delta) {
-    if (m_smooth) {
-        setPosition(ccp(
-            std::lerp<double>(getPositionX(), m_realPos.x, m_smoothRate * delta),
-            std::lerp<double>(getPositionY(), m_realPos.y, m_smoothRate * delta)
-        ));
+    if (m_impl->m_smooth) {
+        setPosition(CCPoint{
+            std::lerp(getPositionX(), m_impl->m_targetPos.x, m_impl->m_smoothRate * delta),
+            std::lerp(getPositionY(), m_impl->m_targetPos.y, m_impl->m_smoothRate * delta)
+        });
     } else {
-        setPosition(m_realPos);
+        setPosition(m_impl->m_targetPos);
     }
 }
 
-const CCPoint& DragButton::getRealPosition() const {
-    return m_realPos;
+const CCPoint& DragButton::getTargetPosition() const {
+    return m_impl->m_targetPos;
 }
 
 bool DragButton::isSmooth() const {
-    return m_smooth;
+    return m_impl->m_smooth;
 }
 
 void DragButton::setSmooth(const bool smooth) {
-    m_smooth = smooth;
+    m_impl->m_smooth = smooth;
 }
 
 float DragButton::getSmoothRate() const {
-    return m_smoothRate;
+    return m_impl->m_smoothRate;
 }
 
 void DragButton::setSmoothRate(const float smoothRate) {
-    m_smoothRate = smoothRate;
+    m_impl->m_smoothRate = smoothRate;
 }
 
 void DragButton::setMoveCallback(ButtonMoveCallback moveCallback) {
-    m_moveListener = DragButton::MovedEvent(this).listen([this, moveCallback = std::move(moveCallback)](const auto& pos){
+    m_impl->m_moveListener = DragButton::MovedEvent(this).listen([this, moveCallback = std::move(moveCallback)](const auto& pos){
         moveCallback(this, pos);
     });
 }   
@@ -166,20 +178,24 @@ DragButton* DragButton::createWithLabel(ZStringView text, ZStringView font, Butt
     return nullptr;
 }
 
+DragButton::DragButton() : m_impl(std::make_unique<Impl>()) {}
+DragButton::~DragButton() {}
+
 #ifdef EMERALD_DEVTOOLS
 #include <geode.devtools/API.hpp>
 
 void DragButton::registerDevTools() {
+    log::warn("(Emerald) EMERALD_DEVTOOLS is defined. Make sure to remove the definition before publishing your mod");
     devtools::registerNode<DragButton>([](DragButton* node) {
         devtools::label("Drag Button");
-        devtools::enumerable("Clamp Mode", node->m_clampMode, {
+        devtools::enumerable("Clamp Mode", node->m_impl->m_clampMode, {
             { ClampMode::None, "None" },
             { ClampMode::Parent, "Parent" },
             { ClampMode::Window, "Window" }
         });
-        devtools::property("Smooth", node->m_smooth);
+        devtools::property("Smooth", node->m_impl->m_smooth);
         devtools::sameLine();
-        devtools::property("Rate", node->m_smoothRate);
+        devtools::property("Rate", node->m_impl->m_smoothRate);
     });
 }
 

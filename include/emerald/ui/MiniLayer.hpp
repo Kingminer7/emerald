@@ -1,10 +1,11 @@
 #pragma once
 
-#include "Geode/utils/cocos.hpp"
+#include <Geode/utils/cocos.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/loader/Log.hpp>
+#include <emerald/utils/IDs.hpp>
 
-namespace emerald::nodes {
+namespace emerald::ui {
     /// A popup that contains a layer.
     /// Useful for situations like putting regular layers over PlayLayer.
     /// @tparam T The layer to contain.
@@ -17,7 +18,7 @@ namespace emerald::nodes {
             m_layer = layer;
             m_mainLayer->setVisible(false);
             addChild(m_layer);
-            setID("km7dev.emerald/MiniLayer");
+            setID("MiniLayer"_emrld);
             setUserFlag("undefined0.draggable-popups/undraggable-popup", true);
             setOpacity(0);
 

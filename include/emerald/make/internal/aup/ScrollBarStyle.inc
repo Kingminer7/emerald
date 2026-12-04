@@ -1,0 +1,16 @@
+#pragma once
+
+npSetMember(alpha::ui::ScrollBarStyle, handle, m_handle, (alpha::ui::ScrollBarStyle::BarElement handle), handle)
+npSetMember(alpha::ui::ScrollBarStyle, track, m_track, (alpha::ui::ScrollBarStyle::BarElement track), track)
+npSetMember(alpha::ui::ScrollBarStyle, upArrow, m_upArrow, (alpha::ui::ScrollBarStyle::ArrowElement upArrow), upArrow)
+npSetMember(alpha::ui::ScrollBarStyle, downArrow, m_downArrow, (alpha::ui::ScrollBarStyle::ArrowElement downArrow), downArrow)
+npSetMember(alpha::ui::ScrollBarStyle, padding, m_padding, (geode::Padding padding), padding)
+npSetMember(alpha::ui::ScrollBarStyle, margins, m_margins, (geode::Padding margins), margins)
+npSetMember(alpha::ui::ScrollBarStyle, scrollBarWidth, m_scrollBarWidth, (float scrollBarWidth), scrollBarWidth)
+npSetMember(alpha::ui::ScrollBarStyle, arrowButtonHeight, m_arrowButtonHeight, (float arrowButtonHeight), arrowButtonHeight)
+npSetMember(alpha::ui::ScrollBarStyle, distanceFromScrollLayer, m_distanceFromScrollLayer, (float distanceFromScrollLayer), distanceFromScrollLayer)
+npSetMember(alpha::ui::ScrollBarStyle, showArrowButtons, m_showArrowButtons, (bool showArrowButtons), showArrowButtons)
+npWithOther(alpha::ui::ScrollBarStyle, withHandle, alpha::ui::ScrollBarElement*, handle, this->m_obj->getHandle())
+npWithOther(alpha::ui::ScrollBarStyle, withTrack, alpha::ui::ScrollBarElement*, track, this->m_obj->getTrack())
+npWithOther(alpha::ui::ScrollBarStyle, withUpArrow, alpha::ui::ScrollArrowElement*, arrow, this->m_obj->getUpArrow())
+npWithOther(alpha::ui::ScrollBarStyle, withDownArrow, alpha::ui::ScrollArrowElement*, arrow, this->m_obj->getDownArrow())

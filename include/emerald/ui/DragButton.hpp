@@ -2,7 +2,7 @@
 
 #include <Geode/ui/Button.hpp>
 
-namespace emerald::nodes {
+namespace emerald::ui {
     /// A button that is draggable.
     class DragButton : public geode::Button {
     public:
@@ -18,16 +18,7 @@ namespace emerald::nodes {
             /// Clamps to the window.
             Window
         };
-    protected:
-        bool m_smooth = false;
-        float m_smoothRate = 10.f;
-        ClampMode m_clampMode = ClampMode::Window;
 
-        cocos2d::CCPoint m_realPos = cocos2d::CCPoint{0, 0};
-        bool m_hasMoved = false;
-
-        geode::ListenerHandle m_moveListener;
-    public:
         bool ccTouchBegan(cocos2d::CCTouch* touch, cocos2d::CCEvent* event) override;
         void ccTouchMoved(cocos2d::CCTouch* touch, cocos2d::CCEvent* event) override;
         void ccTouchEnded(cocos2d::CCTouch* touch, cocos2d::CCEvent* event) override;
@@ -35,9 +26,9 @@ namespace emerald::nodes {
 
         void update(float delta) override;
 
-        /// Gets the position of the button ignoring the smooth movement.
+        /// Gets the position that the button is moving to.
         /// If smooth movement is disabled, this is the same as getPosition.
-        const cocos2d::CCPoint& getRealPosition() const;
+        const cocos2d::CCPoint& getTargetPosition() const;
 
         /// Gets if the button moves smoothly.
         bool isSmooth() const;
@@ -58,12 +49,6 @@ namespace emerald::nodes {
         void addMoveCallback(geode::ZStringView ID, Callback&& callback, int priority = 0) {
             addEventListener(ID, DragButton::MovedEvent(this), std::forward<Callback>(callback), priority);
         }
-        #ifdef EMERALD_DEVTOOLS
-        /// Called automatically if EMERALD_DEVTOOLS is defined.
-        /// You don't need to call this.
-        static void registerDevTools();
-        #endif
-
         // the following docs are honestly just copied from the Button header because it's the same thing
 
         /**
@@ -102,5 +87,17 @@ namespace emerald::nodes {
          * @param activateCallback The callback for when the button is activated
          */
         static DragButton* createWithLabel(geode::ZStringView text, geode::ZStringView font, ButtonCallback activateCallback = nullptr);
+
+        #ifdef EMERALD_DEVTOOLS
+        /// Called automatically if EMERALD_DEVTOOLS is defined.
+        /// You don't need to call this.
+        static void registerDevTools();
+        #endif
+    protected:
+        DragButton();
+        ~DragButton() override;
+    private:
+        struct Impl;
+        std::unique_ptr<Impl> m_impl;
     };
 }

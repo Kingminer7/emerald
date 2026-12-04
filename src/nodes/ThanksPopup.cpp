@@ -1,6 +1,6 @@
 #include <emerald/Prelude.hpp>
 #include <emerald/make/Make.hpp>
-#include <emerald/nodes/ThanksPopup.hpp>
+#include <emerald/ui/ThanksPopup.hpp>
 
 using namespace geode::prelude;
 using namespace emerald::prelude;
@@ -32,7 +32,7 @@ std::optional<PlayerIconInfo> IconCache::getIconInfo(int userId, CCNode* fetcher
     if (IconGetEvent().send(userId, info, this)) {
         return info;
     }
-    fetcher->addEventListener("km7dev.emerald/icon-cache-listener", IconFetchedEvent(userId), std::move(ifDelayed));
+    fetcher->addEventListener("icon-cache-listener"_emrld, IconFetchedEvent(userId), std::move(ifDelayed));
     fetchIcon(userId);
     return std::nullopt;
 }
@@ -133,18 +133,18 @@ void IconCache::fetchIcon(int userId) {
 
 void IconCache::save() {
     if (m_cachedInfo.empty()) {
-        Mod::get()->getSaveContainer().erase("km7dev.emerald/cached-icons");
+        Mod::get()->getSaveContainer().erase("cached-icons"_emrld);
         return;
     }
     auto val = matjson::Value();
     for (auto [id, info] : m_cachedInfo) {
          val.set(fmt::to_string(id), matjson::Value(info));
     }
-    Mod::get()->setSavedValue("km7dev.emerald/cached-icons", val);
+    Mod::get()->setSavedValue("cached-icons"_emrld, val);
 }
 
 void IconCache::load() {
-    for (auto [id, val] : Mod::get()->getSavedValue("km7dev.emerald/cached-icons", matjson::Value{})) {
+    for (auto [id, val] : Mod::get()->getSavedValue("cached-icons"_emrld, matjson::Value{})) {
         auto nres = numFromString<int>(id);
         if (!nres) {
             log::error("(Emerald) Failed to load icon with key {}: {}", id, nres.unwrapErr());

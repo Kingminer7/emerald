@@ -4,10 +4,10 @@
 #include <emerald/actions/SizeTo.hpp>
 #include <emerald/actions/TextTo.hpp>
 #include <emerald/make/Make.hpp>
-#include <emerald/nodes/DragButton.hpp>
-#include <emerald/nodes/MiniLayer.hpp>
-#include <emerald/nodes/Styling.hpp>
-#include <emerald/nodes/ThanksPopup.hpp>
+#include <emerald/ui/DragButton.hpp>
+#include <emerald/ui/MiniLayer.hpp>
+#include <emerald/ui/Styling.hpp>
+#include <emerald/ui/ThanksPopup.hpp>
 #include <emerald/utils/Intercepter.hpp>
 #include <emerald/utils/NodeQuery.hpp>
 #include <emerald/utils/Settings.hpp>
@@ -903,4 +903,10 @@ void tests() {
 		.gap(5.f)
 		.lineAlign(geode::AxisAlignment::Between)
 		.updateElements();
+
+	// TODO: Add AUP tests and CCProgressTimer tests
+
+	Make<alpha::ui::AdvancedScrollLayer>::create(cocos2d::CCSize{30.f, 30.f})
+		.scrollX(5.f);
+
 }

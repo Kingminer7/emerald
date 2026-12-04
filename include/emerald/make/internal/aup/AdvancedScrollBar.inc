@@ -1,0 +1,30 @@
+#pragma once
+
+callP(alpha::ui::AdvancedScrollBar, handleScroll, handleScroll, (float y, bool smooth), (y, smooth));
+callP(alpha::ui::AdvancedScrollBar, addToScroll, addToScroll, (float amount), (amount));
+callP(alpha::ui::AdvancedScrollBar, lockToScrollLayer, lockToScrollLayer, (bool lock), (lock));
+callP(alpha::ui::AdvancedScrollBar, padding, setPadding, (const geode::Padding& padding), (padding));
+callP(alpha::ui::AdvancedScrollBar, padding, setPadding, (float left, float right, float top, float bottom), (left, right, top, bottom));
+callP(alpha::ui::AdvancedScrollBar, paddingLeft, setPaddingLeft, (float left), (left));
+callP(alpha::ui::AdvancedScrollBar, paddingRight, setPaddingRight, (float right), (right));
+callP(alpha::ui::AdvancedScrollBar, paddingTop, setPaddingTop, (float top), (top));
+callP(alpha::ui::AdvancedScrollBar, paddingBottom, setPaddingBottom, (float bottom), (bottom));
+callP(alpha::ui::AdvancedScrollBar, margins, setMargins, (const geode::Padding& margins), (margins));
+callP(alpha::ui::AdvancedScrollBar, margins, setMargins, (float left, float right, float top, float bottom), (left, right, top, bottom));
+callP(alpha::ui::AdvancedScrollBar, marginLeft, setMarginLeft, (float left), (left));
+callP(alpha::ui::AdvancedScrollBar, marginRight, setMarginRight, (float right), (right));
+callP(alpha::ui::AdvancedScrollBar, marginTop, setMarginTop, (float top), (top));
+callP(alpha::ui::AdvancedScrollBar, marginBottom, setMarginBottom, (float bottom), (bottom));
+callP(alpha::ui::AdvancedScrollBar, minHandleHeight, setMinHandleHeight, (float height), (height));
+callP(alpha::ui::AdvancedScrollBar, arrowButtonHeight, setArrowButtonHeight, (float height), (height));
+callP(alpha::ui::AdvancedScrollBar, style, setStyle, (const alpha::ui::ScrollBarStyle& style), (style));
+callP(alpha::ui::AdvancedScrollBar, track, setTrack, (alpha::ui::ScrollBarElement* track), (track));
+callP(alpha::ui::AdvancedScrollBar, handle, setHandle, (alpha::ui::ScrollBarElement* handle), (handle));
+withOther(alpha::ui::AdvancedScrollBar, withTrack, alpha::ui::ScrollBarElement*, element, this->m_obj->getTrack());
+withOther(alpha::ui::AdvancedScrollBar, withHandle, alpha::ui::ScrollBarElement*, element, this->m_obj->getHandle());
+callP(alpha::ui::AdvancedScrollBar, showArrowButtons, a, (bool show), (show));
+callP(alpha::ui::AdvancedScrollBar, setUpArrow, upArrow, (alpha::ui::ScrollArrowElement* upArrow), (upArrow));
+callP(alpha::ui::AdvancedScrollBar, setDownArrow, downArrow, (alpha::ui::ScrollArrowElement* downArrow), (downArrow));
+withOther(alpha::ui::AdvancedScrollBar, withUpArrow, alpha::ui::ScrollArrowElement*, element, this->m_obj->getUpArrow());
+withOther(alpha::ui::AdvancedScrollBar, withDownArrow, alpha::ui::ScrollArrowElement*, element, this->m_obj->getDownArrow());
+call(alpha::ui::AdvancedScrollBar, registerWithTouchDispatcher, registerWithTouchDispatcher);

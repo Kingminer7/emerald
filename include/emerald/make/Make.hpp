@@ -1,18 +1,20 @@
 #pragma once
 
 #include <concepts>
-#include <emerald/nodes/MiniLayer.hpp>
-#include <emerald/nodes/DragButton.hpp>
+#include <emerald/ui/MiniLayer.hpp>
+#include <emerald/ui/DragButton.hpp>
 #include <Geode/Geode.hpp>
 #include <Geode/ui/Toggler.hpp>
 
+#if __has_include(<alphalaneous.alphas-ui-pack/API.hpp>)
+#define EMERALD_HAS_AUP
+#include <alphalaneous.alphas-ui-pack/API.hpp>
+#endif
+
 #include "Macros.hpp"
 
-namespace emerald {
-    template <
-        class T,
-        class Derived
-    >
+namespace emerald::make {
+    template <class T, class Derived>
     class MakeBase;
 
     template <class T>
@@ -22,10 +24,7 @@ namespace emerald {
         explicit Make(geode::Ref<T> const& obj) : MakeBase<T, Make>(obj) {}
     };
 
-    template <
-        class T,
-        class Derived
-    >
+    template <class T, class Derived>
     class MakeBase {
     protected:
         T* m_obj = nullptr;
@@ -37,34 +36,41 @@ namespace emerald {
         explicit MakeBase(T* obj) : m_obj(obj) {}
         explicit MakeBase(geode::Ref<T> obj) : m_obj(obj) {}
 
-        #include "internal/CCObject.inc"
-        #include "internal/CCNode.inc"
-        #include "internal/CCProtocols.inc"
-        #include "internal/CCLayer.inc"
-        #include "internal/CCSprite.inc"
-        #include "internal/CCMenu.inc"
+        #include "internal/cocos/CCObject.inc"
+        #include "internal/cocos/CCNode.inc"
+        #include "internal/cocos/CCProtocols.inc"
+        #include "internal/cocos/CCLayer.inc"
+        #include "internal/cocos/CCSprite.inc"
+        #include "internal/cocos/CCMenu.inc"
+        #include "internal/cocos/CCProgressTimer.inc"
 
-        #include "internal/SimplePlayer.inc"
+        #include "internal/gd/SimplePlayer.inc"
 
-        #include "internal/Border.inc"
-        #include "internal/Button.inc"
-        #include "internal/ButtonBackgroundSprite.inc"
-        #include "internal/BoxedLabel.inc"
-        #include "internal/Label.inc"
-        #include "internal/Layout.inc"
-        #include "internal/NineSlice.inc"
-        #include "internal/PregressBar.inc" // not a typo btw
-        #include "internal/ScrollLayer.inc"
-        #include "internal/SliderNode.inc"
-        #include "internal/TextAreas.inc"
-        #include "internal/TextInput.inc"
-        #include "internal/Toggler.inc"
+        #include "internal/geode/Border.inc"
+        #include "internal/geode/Button.inc"
+        #include "internal/geode/ButtonBackgroundSprite.inc"
+        #include "internal/geode/BoxedLabel.inc"
+        #include "internal/geode/Label.inc"
+        #include "internal/geode/Layout.inc"
+        #include "internal/geode/NineSlice.inc"
+        #include "internal/geode/PregressBar.inc"
+        #include "internal/geode/ScrollLayer.inc"
+        #include "internal/geode/SliderNode.inc"
+        #include "internal/geode/TextAreas.inc"
+        #include "internal/geode/TextInput.inc"
+        #include "internal/geode/Toggler.inc"
 
-        #include "internal/EmeraldNodes.inc"
+        #include "internal/geode/EmeraldNodes.inc"
+
+        #ifdef EMERALD_HAS_AUP
+        #include "internal/aup/AdvancedScrollBar.inc"
+        #include "internal/aup/AdvancedScrollLayer.inc"
+        #include "internal/aup/MirrorNode.inc"
+        #include "internal/aup/RenderNode.inc"
+        #include "internal/aup/Misc.inc"
+        #endif
 
         #include "internal/Misc.inc"
-
-        // TODO: ButtonBackgroundSprite (https://github.com/geode-sdk/geode/pull/2341)
 
         T* get() {
             return m_obj;
@@ -111,7 +117,11 @@ namespace emerald {
         template <typename ...Args>
         explicit NPMake(Args... args) : m_obj{args...} {}
 
-        #include "internal/MDConfig.inc"
+        #include "internal/geode/MDConfig.inc"
+
+        #ifdef EMERALD_HAS_AUP
+        #include "internal/aup/ScrollBarStyle.inc"
+        #endif
 
         T& get() {
             return m_obj;
@@ -147,3 +157,5 @@ namespace emerald {
 #undef setMember
 #undef npCallBase
 #undef npCallP
+#undef npSetMember
+#undef npWithOther

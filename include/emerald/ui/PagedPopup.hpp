@@ -2,7 +2,7 @@
 
 #include <Geode/ui/Popup.hpp>
 
-namespace emerald::nodes {
+namespace emerald::ui {
     /// A popup that has pages. Who would have thought?
     /// Pages created in init have ids by default.
     class PagedPopup : public geode::Popup {

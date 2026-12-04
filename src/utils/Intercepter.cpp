@@ -1,4 +1,5 @@
-#include "emerald/utils/Intercepter.hpp"
+#include <emerald/utils/Intercepter.hpp>
+#include <emerald/utils/IDs.hpp>
 
 using namespace geode::prelude;
 using namespace emerald::utils;
@@ -25,10 +26,10 @@ Intercepter::Intercepter(CCMenuItem* btn, Callback callback) {
     btn->m_pListener = this;
     btn->m_pfnSelector = menu_selector(Intercepter::execute);
 
-    if (auto arr = typeinfo_cast<CCArray*>(m_btn->getUserObject("km7dev.emerald/interceptors"))) {
+    if (auto arr = typeinfo_cast<CCArray*>(m_btn->getUserObject("interceptors"_emrld))) {
         arr->addObject(this);
     } else {
         arr = CCArray::createWithObject(this);
-        m_btn->setUserObject("km7dev.emerald/interceptors", arr);
+        m_btn->setUserObject("interceptors"_emrld, arr);
     }
 }
