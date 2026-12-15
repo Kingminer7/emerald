@@ -5,6 +5,4 @@
 #include "NodeQuery.hpp"
 #include "Settings.hpp"
 
-#ifdef EMERALD_INCLUDE_UTILS
 #include "Intercepter.hpp"
-#endif
