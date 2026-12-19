@@ -10,6 +10,7 @@
 #include <emerald/ui/ThanksPopup.hpp>
 #include <emerald/utils/Intercepter.hpp>
 #include <emerald/utils/NodeQuery.hpp>
+#include <emerald/utils/NodeSearch.hpp>
 #include <emerald/utils/Settings.hpp>
 
 // using namespace geode::prelude;
@@ -196,6 +197,21 @@ class $modify(MenuLayer) {
 	}
 };
 
+#include <Geode/modify/PauseLayer.hpp>
+
+class $modify(PauseLayer) {
+	void customSetup() {
+		PauseLayer::customSetup();
+		auto res = search::NodeSearch()
+			.type<CCLayer>()
+			.type<cocos2d::CCMenu>()
+			.type<cocos2d::CCNode>()
+			.spriteFrame("gjCoinUI_01_collected_001.png")
+			.search(this);
+		geode::log::info("{}", res);
+	}
+};
+
 // Just making sure everything compiles, most of these are meaningless.
 // PLEASE never call this, it will probably crash.
 // actually, not probably, definitely. i love passing ccscene into random stuff for tests
@@ -296,7 +312,13 @@ void tests() {
 		})
 		.withLayoutOpts<geode::AxisLayoutOptions>([](Make<geode::AxisLayoutOptions> opts) {
 			opts.nextGap(4.f);
-		});
+		})
+		.scaleToWidth(5.f)
+		.scaleToHeight(5.f)
+		.scaleXToWidth(5.f)
+		.scaleYToHeight(5.f)
+		.scaleToSize(5.f, 5.f)
+		.scaleToSize(cocos2d::CCSize{5.f, 5.f});
 
 	// Protocol tests
 

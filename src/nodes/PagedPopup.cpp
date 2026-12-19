@@ -106,7 +106,7 @@ void PagedPopup::addPage(CCLayer* page, int index) {
     }
     m_pages.insert(m_pages.begin() + index, page);
     page->setVisible(false);
-    m_mainLayer->addChild(page);
+    m_pageContainer->addChild(page);
 }
 
 void PagedPopup::removePage(CCLayer* page) {

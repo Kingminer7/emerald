@@ -138,3 +138,20 @@ template <typename N = geode::Layout> requires std::derived_from<N, geode::Layou
 withOther(cocos2d::CCNode, withLayout, N, layout, m_obj->template getLayout<N>())
 template <typename N = geode::LayoutOptions> requires std::derived_from<N, geode::LayoutOptions>
 withOther(cocos2d::CCNode, withLayoutOpts, N, opts, m_obj->template getLayoutOptions<N>())
+
+callP(cocos2d::CCNode, scaleToWidth, setScale, (float width), (width / m_obj->getContentWidth()))
+callP(cocos2d::CCNode, scaleToHeight, setScale, (float height), (height / m_obj->getContentHeight()))
+callP(cocos2d::CCNode, scaleXToWidth, setScaleX, (float width), (width / m_obj->getContentWidth()))
+callP(cocos2d::CCNode, scaleYToHeight, setScaleY, (float height), (height / m_obj->getContentHeight()))
+callBase(cocos2d::CCNode, scaleToSize, (float width, float height)) {
+    auto w = width / m_obj->getContentWidth();
+    auto h = height / m_obj->getContentHeight();
+    m_obj->setScale(std::min(w, h));
+    return this->self();
+}
+callBase(cocos2d::CCNode, scaleToSize, (const cocos2d::CCSize& scale)) {
+    auto w = scale.width / m_obj->getContentWidth();
+    auto h = scale.height / m_obj->getContentHeight();
+    m_obj->setScale(std::min(w, h));
+    return this->self();
+}

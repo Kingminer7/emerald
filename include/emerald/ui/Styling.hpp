@@ -1,5 +1,8 @@
 #pragma once
 
+#include <Geode/cocos/base_nodes/CCNode.h>
+#include <Geode/ui/NineSlice.hpp>
+#include <Geode/ui/Layout.hpp>
 #include <Geode/utils/ZStringView.hpp>
 #include <emerald/utils/IDs.hpp>
 
